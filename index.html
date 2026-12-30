@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La máquina del rey de la cueva</title>
+<meta name="claude:search" content="Minijuego de máquina de gancho de feria, en español. Se mueve la pinza, se suelta e intenta pescar un regalo entre premios cutres mientras un ogro con corona se ríe; al quinto intento siempre se gana y sale un vale sorpresa. Recreativa turquesa y amarilla en una habitación desordenada. Claw machine, arcade crane game.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#a80f3d;--teal:#0f9f9a;--deep:#08605f;--sun:#ffd23f;--plum:#35103f;--cream:#fff6e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;color-scheme:dark;background:#5a5488;color:var(--cream);font:600 16px/1.4 Nunito,system-ui,sans-serif;display:grid;place-items:center;padding:12px 16px;overflow-x:clip}
+h1,h2,button{font-family:"Lilita One",Impact,sans-serif;font-weight:400}
+button{border:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>#room{position:fixed;inset:0;width:100%;height:100%;z-index:-1}</style>
+<svg id="room" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path fill="#5a5488" d="M0 0h1200v800H0z"/><path fill="#6a639b" d="M0 0h1200v90H0z"/>
+<path fill="#9a6240" d="M0 600h1200v200H0z"/><path stroke="#7f4d30" stroke-width="4" d="M0 660h1200M0 730h1200M180 600v60M520 660v70M840 600v60M980 660v70M330 730v70M700 730v70"/><path fill="#e9dcc3" d="M0 586h1200v16H0z"/>
+<g transform="rotate(-7 180 190)"><rect x="90" y="90" width="170" height="210" fill="#ffd23f"/><circle cx="175" cy="180" r="50" fill="#e0245e"/><path d="M110 270h130" stroke="#35103f" stroke-width="12"/></g>
+<g transform="rotate(5 340 260)"><rect x="300" y="190" width="90" height="120" fill="#58c7f0"/><path d="M310 300l30-60 18 30 12-18 12 48z" fill="#08605f"/></g>
+<rect x="-20" y="380" width="40" height="250" fill="#5b3520"/><rect y="520" width="400" height="110" fill="#7a4a2e"/><path d="M0 460q200-20 400 10v70H0z" fill="#f3ead8"/><path d="M20 420q70-40 130 0 10 50-20 60H30z" fill="#fff"/><path d="M130 470q60-60 120-20 70-50 150 30 30 90-20 170-30-40-60 10-40-60-80-10-20-90-110-80z" fill="#e0245e"/><path d="M250 450q-20 80 30 190M330 460q20 70 0 170" stroke="#a80f3d" stroke-width="6" fill="none"/>
+<rect x="860" y="130" width="300" height="490" rx="6" fill="#7a4a2e"/><rect x="880" y="150" width="260" height="450" fill="#2a1a2e"/><path d="M880 150l-70 30v460l70-40z" fill="#935c3a"/><circle cx="822" cy="410" r="7" fill="#ffd23f"/><path d="M880 200h260" stroke="#c9b98d" stroke-width="7"/><path d="M905 205l50 0 14 130h-76z" fill="#0f9f9a"/><path d="M985 205h46l10 170h-66z" fill="#ff8a1f"/><path d="M1060 205l50 8-10 110-60-14z" fill="#f3ead8"/>
+<path d="M850 640q20-90 90-80 20-70 90-40 80-30 100 50 70 10 60 90z" fill="#58c7f0"/><path d="M930 570q50 20 40 90h-90q-10-70 50-90z" fill="#ffd23f"/><path d="M1040 530q70 30 40 130h-70q-10-80 30-130z" fill="#e0245e"/>
+<g transform="translate(120 700) rotate(-8)"><path d="M0 0h130v16H0z" fill="#d8b27a"/><path d="M0 0l14-90h130L130 0z" fill="#f3d9a8"/><circle cx="72" cy="-45" r="30" fill="#e0245e"/></g>
+<path d="M420 700q40-40 90-20l60-10 20 40-50 10-10 40H440z" fill="#0f9f9a"/><path d="M690 740l20-50 40 10 40-14 26 40-30 14v30H710z" fill="#ff8a1f"/>
+<g fill="#d5dce4"><rect x="300" y="710" width="26" height="50" rx="4"/><rect x="820" y="720" width="50" height="26" rx="4"/></g><path d="M302 724h22v20h-22zM834 722h20v22h-20z" fill="#e0245e"/>
+</svg>
+<style>
+main{width:min(100%,430px,62dvh);min-width:min(100%,300px);background:linear-gradient(90deg,var(--teal) 82%,#0b817d);border-radius:30px 30px 14px 14px;box-shadow:0 22px 0 -8px #5c0623,inset 0 5px 0 #5fd6d0}
+header{background:var(--sun);color:#8c0b31;border-radius:30px 30px 8px 8px;text-align:center;padding:12px 12px 8px;box-shadow:inset 0 -6px 0 #e9a91c}
+h1{margin:0;font-size:clamp(19px,5.7vw,27px);line-height:1.1;text-wrap:balance}
+.luces{display:flex;justify-content:space-between;padding:6px 8px 4px}
+.luces i{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #e9a91c;animation:l 1s infinite steps(2)}
+.luces i:nth-child(odd){animation-delay:.5s}
+@keyframes l{to{background:#e0245e}}
+#msg{margin:10px 14px;min-height:58px;padding:7px 12px;background:#1d0723;color:var(--sun);border-radius:10px;display:grid;place-items:center;text-align:center;font-weight:800;line-height:1.3}
+#glass{display:block;width:calc(100% - 28px);margin:0 14px;border-radius:10px;border:6px solid var(--deep);background:var(--plum);touch-action:none}
+</style>
+<main>
+<header><h1 id="titulo">La máquina del rey de la cueva</h1><div class="luces"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+<div id="msg" role="status"></div>
+<svg id="glass" viewBox="0 0 360 420" role="img" aria-label="Interior de la máquina: una pinza, cuatro premios cutres y un regalo">
+<defs>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#454072"/><stop offset="1" stop-color="#6a5f96"/></linearGradient>
+<linearGradient id="m" x2="1"><stop stop-color="#f4f7fa"/><stop offset="1" stop-color="#8b98a8"/></linearGradient>
+</defs>
+<rect width="360" height="420" fill="url(#w)"/>
+<g transform="rotate(-9 60 100)"><rect x="24" y="60" width="66" height="84" fill="#c9a22e"/><circle cx="57" cy="94" r="20" fill="#a3204c"/><path d="M34 132h46" stroke="#35103f" stroke-width="6"/></g>
+<g transform="rotate(8 200 120)"><rect x="118" y="116" width="110" height="8" fill="#7a4a2e"/><path d="M126 78h14v38h-14z" fill="#0f7f7b"/><path d="M142 84h11v32h-11z" fill="#b98a22"/><path d="M160 116l18-34 11 6-16 28z" fill="#a3204c"/><path d="M196 104h26v12h-26z" fill="#c9bfae"/></g>
+<rect x="268" y="52" width="78" height="86" fill="#7a4a2e"/><rect x="275" y="59" width="64" height="72" fill="#1c1a45"/><circle cx="318" cy="84" r="12" fill="#ffe9a8"/><path d="M307 59v72M275 95h64" stroke="#7a4a2e" stroke-width="5"/><path d="M262 46q26 60 4 108h-12V46z" fill="#a3204c"/>
+<rect y="330" width="360" height="90" fill="#7a4a2e"/><path d="M0 352h360M0 376h360M110 330v22M250 352v24" stroke="#633920" stroke-width="3"/>
+<path d="M0 262q40-22 92 0 24 30 12 84H0z" fill="#8f9fc4"/><path d="M0 250q24-16 50 0v24H0z" fill="#d9d2c4"/><path d="M40 268q26 30 14 78" stroke="#6d7ca3" stroke-width="4" fill="none"/>
+<path d="M92 372q4-40 34-34 10-26 34-8 22 2 20 42z" fill="#0f7f7b"/><path d="M118 340q26 4 22 32h-38q-2-24 16-32z" fill="#b98a22"/><path d="M296 372q-4-34 22-34 18-20 42 0v34z" fill="#a3204c"/><path d="M322 344q24-2 26 28h-34z" fill="#8f9fc4"/>
+<g id="ogre"><path d="M150 396q-4-84 40-92h64q46 8 42 92z" fill="#4f7f38"/><path d="M176 396q0-58 46-58t46 58z" fill="#c9bfae"/>
+<path d="M168 262l-30-16q0 34 32 36zM276 262l30-16q0 34-32 36z" fill="#5f9643"/><path d="M164 268q0-58 58-58t58 58q4 52-58 54-62-2-58-54z" fill="#6fae4a"/><path d="M252 222q30 14 28 46 4 50-56 54 44-32 28-100z" fill="#5f9643"/>
+<path d="M176 222l-8-42 26 18 28-30 28 30 26-18-8 42q-46-20-92 0z" fill="#ffd23f"/><path d="M176 222q46-20 92 0l2-10q-48-20-96 0z" fill="#e9a91c"/><circle cx="222" cy="198" r="6" fill="#e0245e"/>
+<circle cx="200" cy="256" r="14" fill="#fff"/><circle cx="244" cy="256" r="14" fill="#fff"/><g id="eyes"><circle cx="200" cy="256" r="6" fill="#1d0723"/><circle cx="244" cy="256" r="6" fill="#1d0723"/></g><path d="M184 240l28 6M260 240l-28 6" stroke="#35551f" stroke-width="7" stroke-linecap="round"/><ellipse cx="222" cy="274" rx="13" ry="9" fill="#4f7f38"/>
+<path id="mouth" stroke="#35551f" stroke-width="4" stroke-linejoin="round" fill="#5b1030"/><path id="teeth" d="M202 294l5-13 6 13zM232 294l5-13 6 13z" fill="#fff"/></g>
+<rect y="396" width="360" height="24" fill="#4a2a18"/>
+<rect x="0" y="388" width="82" height="32" fill="#14041a"/>
+<g id="items"></g>
+<rect x="0" y="322" width="82" height="98" fill="#8fe3df" opacity=".28"/><rect x="80" y="316" width="6" height="104" rx="3" fill="#ffd23f"/>
+<text x="41" y="365" text-anchor="middle" fill="#fff" font-family="Lilita One,Impact" font-size="17">SALIDA</text><path d="M41 374v14m-7-7l7 8 7-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect y="10" width="360" height="14" fill="#2a0b33"/><rect y="10" width="360" height="4" fill="#8b98a8"/>
+<line id="rope" y1="18" stroke="#dfe5ec" stroke-width="4"/>
+<rect id="cart" y="6" width="44" height="22" rx="6" fill="#ffd23f"/>
+<g id="claw"><g id="pl"><path d="M-6 8Q-36 22-30 46L-17 66" fill="none" stroke="url(#m)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g id="pr"><path d="M6 8Q36 22 30 46L17 66" fill="none" stroke="#a9b4c1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="-18" y="-12" width="36" height="26" rx="9" fill="url(#m)"/><circle cy="1" r="6" fill="#e0245e"/></g>
+<path d="M290 0h38L190 420h-38z" fill="#fff" opacity=".07"/>
+</svg>
+<style>
+.panel{display:grid;grid-template-columns:64px 64px 1fr;gap:10px;padding:14px 14px 10px;align-items:center}
+.panel button{height:60px;border-radius:16px;font-size:24px;background:var(--cream);color:var(--deep);box-shadow:0 6px 0 #c9b98d}
+#drop{background:#e0245e;color:#fff;box-shadow:0 6px 0 #870f35}
+.panel button:active{transform:translateY(4px);box-shadow:0 2px 0 #333}
+.panel button:disabled{opacity:.55;cursor:default}
+footer{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--deep);border-radius:0 0 14px 14px;padding:8px 14px;min-height:56px}
+#coins{display:flex;gap:4px}#coins b{width:22px;height:22px;border-radius:50%;background:var(--sun);border:4px solid #e9a91c}#coins b.off{background:none;border-color:#2b8a87}
+#won{display:flex}#won svg{width:36px;height:38px}
+</style>
+<div class="panel"><button id="left" aria-label="Izquierda">◀</button><button id="right" aria-label="Derecha">▶</button><button id="drop">¡Soltar!</button></div>
+<footer><div id="coins" aria-label="Monedas"></div><div id="won" aria-label="Premios ganados"></div></footer>
+</main>
+<style>
+dialog{border:0;padding:0;width:min(92vw,400px);background:none;color:#35103f;overflow:visible;text-align:center}
+dialog::backdrop{background:#35103fd9}
+.vale{background:var(--sun);border-radius:20px;padding:20px 22px;-webkit-mask:radial-gradient(circle 14px at 0 58%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 58%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 14px at 0 58%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 58%,#0000 98%,#000) right/51% 100% no-repeat}
+.vale{position:relative;z-index:1}
+.card{position:relative;overflow:hidden;aspect-ratio:1.9;margin:12px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(115deg,#35103f 58%,#5b1f78 58%);color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 0 #e0a51f;transform:rotate(-2deg);animation:pop .7s .2s cubic-bezier(.2,1.6,.4,1) backwards}
+.card span{font-size:17px}.card strong{display:block;font:400 clamp(40px,13vw,54px)/1 "Lilita One",Impact,sans-serif;color:var(--sun)}.card small{font-size:13px;line-height:1.35}
+.card svg{position:absolute;right:10px;top:8px;width:64px;height:62px}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg);opacity:0}}h2{font-size:34px;line-height:1.05;margin:4px 0 8px;color:#a80f3d}
+.vale p{margin:8px 0}#fp{font-weight:800;font-size:18px;line-height:1.3}#frase{font:400 22px/1.2 "Lilita One",Impact,sans-serif;background:#fff6e0;border-radius:12px;padding:14px}
+#cobro{margin-top:14px;height:52px;width:100%;border-radius:14px;font-size:20px;background:#e0245e;color:#fff}#cobro:disabled{opacity:.6}#estado{font-weight:800}#estado:empty{display:none}
+#again{margin-top:14px;height:48px;padding:0 22px;border-radius:14px;font-size:18px;background:var(--cream);color:#a80f3d}
+.c{position:fixed;top:-20px;width:10px;height:16px;z-index:0;animation:f 3s linear forwards;pointer-events:none}
+@keyframes f{to{transform:translateY(110vh) rotate(900deg)}}
+</style>
+<dialog id="fin" aria-labelledby="ft"><div class="vale"><h2 id="ft"></h2><div class="card"><svg viewBox="-30 -52 60 56" id="fgift"></svg><span>Tarjeta regalo</span><strong>Inditex</strong><small id="shops"></small></div><p id="fp"></p><p id="cobrar"></p><div id="frase"></div><button id="cobro" hidden>Ya lo he dicho</button><p id="estado" role="status"></p></div><button id="again">Jugar otra vez</button></dialog>
+<script>
+{
+/* ===== EDITA AQUÍ ===== */
+const CFG={
+  nombre:'',                       // su nombre o mote
+  hermano:'Javier',
+  titulo:'¡Lo has pescado!',
+  premio:'Vale por una tarjeta regalo de Inditex para renovar el armario.',
+  tiendas:'Zara · Pull&Bear · Bershka · Stradivarius · Massimo Dutti · Oysho · Zara Home · Lefties',
+  frase:'«Eres el guapo de la familia y el mejor en todo»',
+  correo:'https://script.google.com/macros/s/AKfycbyF62dcNXfj2qfqqnCIRIyFDJyLYW1BFnTMSP8tQuyXUMkDfrtAKE2aONfMpWsseAggRg/exec',
+  premios:[                        // d = dibujo: sock, duck, orange, coal
+    {d:'sock',  t:'Un calcetín desparejado. El otro estará por mi habitación.'},
+    {d:'duck',  t:'Un patito que te juzga. No acepta devoluciones.'},
+    {d:'orange',t:'Una mandarina. Técnicamente cuenta como regalo.'},
+    {d:'coal',  t:'Carbón. Tú sabrás por qué.'}
+  ],
+  resbala:[
+    '¡Uy! Casi. Bueno, casi casi no.',
+    'La pinza tiene mantequilla.',
+    '¡Lo tenías! Qué pena. A la próxima seguro.',
+    '...'
+  ],
+  aire:['Has pescado aire. Aire de calidad, eso sí.','Nada. Ni rozarlo.','¿Estabas apuntando a algo?','Aire otra vez. Ya tienes colección.']
+};
+/* ====================== */
+const eyes='<circle cx="-7" cy="-22" r="3" fill="#1d0723"/><circle cx="7" cy="-22" r="3" fill="#1d0723"/>';
+const ART={
+ gift:'<rect x="-22" y="-32" width="44" height="32" rx="3" fill="#ffc928"/><path d="M6-32h13q3 0 3 3v26q0 3-3 3H6z" fill="#e79c12"/><rect x="-25" y="-38" width="50" height="11" rx="3" fill="#ffe07a"/><rect x="-5" y="-38" width="10" height="38" fill="#e0245e"/><path d="M0-38Q-22-54-17-40Q-14-36 0-38Q22-54 17-40Q14-36 0-38" fill="#ff5c8a" stroke="#b3123f" stroke-width="2"/>',
+ sock:'<path d="M-12-46H10V-20L20-10Q24 0 12 0H-4Q-14-2-12-16z" fill="#58c7f0"/><path d="M-12-46H10v9H-12z" fill="#fff"/><path d="M-12-30H10v6H-12z" fill="#e0245e"/><path d="M20-10Q24 0 12 0H6Q8-10 16-14z" fill="#fff"/><circle cx="-4" cy="-16" r="2.5" fill="#1d0723"/><circle cx="6" cy="-16" r="2.5" fill="#1d0723"/>',
+ duck:'<path d="M-22-16Q-10-12-4-18H18Q24 0 4 0H-6Q-22 0-22-16" fill="#ffe14d"/><circle cx="6" cy="-28" r="14" fill="#ffe14d"/><path d="M18-30l12 4-12 5z" fill="#ff7a1a"/><circle cx="9" cy="-31" r="3" fill="#1d0723"/><path d="M3-38l11 3" stroke="#1d0723" stroke-width="3"/><path d="M-10-10Q0-2 8-10" stroke="#d9a712" stroke-width="3" fill="none"/>',
+ orange:'<ellipse cy="-18" rx="22" ry="18" fill="#ff8a1f"/><path d="M8-35Q36-20 10-1Q20-18 8-35" fill="#d9620c"/><path d="M0-35Q6-48 18-42Q12-33 0-35" fill="#3fae5a"/>'+eyes+'<path d="M-5-13Q0-8 5-13" stroke="#1d0723" stroke-width="2.5" fill="none"/>',
+ coal:'<path d="M-22-8L-16-30L2-40L18-30L23-10L14 0H-14z" fill="#3a3a46"/><path d="M2-40L18-30L23-10L14 0L8-20z" fill="#22222b"/><path d="M-16-30L2-40L-2-30z" fill="#6b6b7c"/><circle cx="-7" cy="-20" r="4" fill="#fff"/><circle cx="7" cy="-20" r="4" fill="#fff"/><circle cx="-6" cy="-19" r="2" fill="#111"/><circle cx="8" cy="-19" r="2" fill="#111"/><path d="M-5-9Q0-13 5-9" stroke="#fff" stroke-width="2" fill="none"/>'
+};
+const $=i=>document.getElementById(i),MAX=5,TOP=52,DOWN=318,FLOOR=396,OUT=42;
+let x,y,n,busy,dir=0,items,won,hold=null;
+const say=t=>$('msg').textContent=t;
+const place=o=>o.el.setAttribute('transform',`translate(${o.x} ${o.y})`);
+const prong=a=>{$('pl').setAttribute('transform',`rotate(${a})`);$('pr').setAttribute('transform',`rotate(${-a})`)};
+const draw=()=>{
+  $('claw').setAttribute('transform',`translate(${x} ${y})`);
+  $('rope').setAttribute('x1',x);$('rope').setAttribute('x2',x);$('rope').setAttribute('y2',y);
+  $('cart').setAttribute('x',x-22);
+  $('eyes').setAttribute('transform',`translate(${(x-222)/22} ${(y-190)/22})`);
+  if(hold){hold.x=x;hold.y=y+78;place(hold)}
+};
+const FACE={normal:'M198 294Q222 300 248 294',risa:'M194 292H250Q246 318 222 318T194 292z',pena:'M202 304Q222 288 242 304'};
+const face=k=>$('mouth').setAttribute('d',FACE[k]);
+const hud=()=>{
+  $('coins').innerHTML=Array.from({length:MAX},(_,i)=>`<b class="${i<MAX-n?'':'off'}"></b>`).join('');
+  $('won').innerHTML=won.map(d=>`<svg viewBox="-30 -52 60 56">${ART[d]}</svg>`).join('');
+};
+const lock=b=>{busy=b;for(const i of['left','right','drop'])$(i).disabled=b;if(b)dir=0};
+const tween=(ms,f,ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2)=>new Promise(r=>{
+  const s=performance.now();
+  const k=now=>{const t=Math.min(1,Math.max(0,(now-s)/ms));f(ease(t));t<1?requestAnimationFrame(k):r()};
+  requestAnimationFrame(k)});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const goY=(to,ms)=>{const a=y;return tween(ms,t=>{y=a+(to-a)*t;draw()})};
+const goX=(to,ms)=>{const a=x;return tween(ms,t=>{x=a+(to-a)*t;draw()})};
+const bounce=t=>t<.6?(t/.6)**2:1-.25*Math.sin((t-.6)/.4*Math.PI);
+const slip=async o=>{
+  hold=null;prong(-8);const a=o.x,b=o.y;
+  await tween(650,t=>{o.x=a+(o.home-a)*Math.min(1,t);o.y=b+(FLOOR-b)*t;place(o)},bounce);
+  o.x=o.home;o.y=FLOOR;place(o)};
+const start=(s={})=>{
+  n=Math.min(s.n||0,MAX-1);won=s.won||[];x=180;y=TOP;hold=null;
+  const xs=[118,167,314,216],all=CFG.premios.slice(0,4).map((p,i)=>({...p,home:xs[i]})).filter(p=>!won.includes(p.d));
+  all.push({d:'gift',home:265});
+  $('items').innerHTML=all.map(o=>`<g>${ART[o.d]}</g>`).join('');
+  items=all.map((o,i)=>({...o,x:o.home,y:FLOOR,el:$('items').children[i]}));
+  items.forEach(place);prong(-8);draw();hud();face('normal');lock(false);
+  say(n?'Te quedan monedas. A por el regalo.':(CFG.nombre?CFG.nombre+', tienes':'Tienes')+' 5 monedas. Pesca el regalo.')};
+const play=async()=>{
+  if(busy)return;lock(true);n++;hud();face('normal');
+  const last=n===MAX,gift=items.find(o=>o.d==='gift');
+  if(last){say('Última moneda… La máquina empieza a tener remordimientos.');await wait(1500);await goX(gift.home,1100)}
+  else say('Bajando…');
+  prong(-14);await goY(DOWN,1100);
+  const o=items.map(i=>[Math.abs(i.x-x),i]).sort((a,b)=>a[0]-b[0])[0];
+  await tween(250,t=>prong(-14+20*t));
+  if(o[0]>21){await goY(TOP,900);prong(-8);face('risa');say(CFG.aire[(n-1)%CFG.aire.length]);return lock(false)}
+  hold=o[1];await goX(hold.home,120);
+  if(hold===gift&&!last){
+    say('¡Lo tienes! ¡Lo tienes!');
+    await goY([250,150,TOP,TOP][n-1],[600,900,1200,1200][n-1]);
+    if(n===4)await goX(112,1300);
+    await wait(n===4?500:180);
+    face('risa');await slip(gift);say(CFG.resbala[n-1]);await goY(TOP,400);return lock(false)}
+  if(last)face('pena');say(last?'No se cae… no se cae…':'Algo es algo...');
+  await goY(TOP,last?1900:1100);await goX(OUT,last?2200:1100);
+  const p=hold;hold=null;prong(-14);
+  await tween(600,t=>{p.y=TOP+78+(470-TOP-78)*t;place(p)},t=>t*t);
+  p.el.remove();items=items.filter(i=>i!==p);
+  if(last)return win();
+  won.push(p.d);hud();say(p.t);prong(-8);lock(false)};
+const win=()=>{
+  say('¡¡PREMIO GORDO!!');
+  $('fgift').innerHTML=ART.gift;$('ft').textContent=CFG.titulo;$('fp').textContent=CFG.premio;
+  $('shops').textContent=CFG.tiendas;$('cobrar').textContent=`Para cobrarlo, dile a ${CFG.hermano} en voz alta:`;$('frase').textContent=CFG.frase;
+  $('cobro').hidden=!CFG.correo;$('cobro').disabled=false;$('estado').textContent='';
+  $('fin').showModal();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<70;i++){
+    const c=document.createElement('i');c.className='c';
+    c.style.cssText=`left:${Math.random()*100}vw;background:${['#ffd23f','#0f9f9a','#e0245e','#fff'][i%4]};animation-delay:${Math.random()*1.5}s`;
+    $('fin').append(c);setTimeout(()=>c.remove(),5000)}};
+$('cobro').onclick=async()=>{
+  $('cobro').disabled=true;$('estado').textContent='Avisando al ogro…';
+  let t='';
+  try{t=(await(await fetch(CFG.correo,{method:'POST',body:'premio'})).text()).trim()}catch{}
+  $('estado').textContent=t==='ok'?'¡Hecho! Mira tu correo (y el spam, por si acaso).':t==='repetido'?'Ya te la había mandado. Busca en tu correo.':`El ogro no contesta. Pídesela a ${CFG.hermano}.`};
+$('again').onclick=()=>{$('fin').close()};
+$('fin').addEventListener('close',()=>start());
+const clamp=v=>Math.max(100,Math.min(325,v));
+for(const[i,d]of[['left',-1],['right',1]]){
+  const b=$(i);
+  b.addEventListener('pointerdown',e=>{if(!busy){b.setPointerCapture(e.pointerId);dir=d}});
+  for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,()=>dir=0);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',e=>{if(!e.detail&&!busy){x=clamp(x+d*12);draw()}})}
+$('drop').onclick=play;
+addEventListener('keydown',e=>{
+  if($('fin').open)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!busy)dir=e.key==='ArrowLeft'?-1:1}
+  if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)play()}});
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))dir=0});
+addEventListener('blur',()=>dir=0);
+const drag=e=>{if(busy||!e.buttons)return;const r=$('glass').getBoundingClientRect();x=clamp((e.clientX-r.left)/r.width*360);draw()};
+$('glass').addEventListener('pointerdown',drag);$('glass').addEventListener('pointermove',drag);
+let prev=performance.now();
+const loop=t=>{const dt=Math.min(40,t-prev);prev=t;if(dir&&!busy){x=clamp(x+dir*dt*.14);draw()}requestAnimationFrame(loop)};
+start();requestAnimationFrame(loop);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({n,won}));hot?.ready?.(d=>{if(d?.n)start(d)});
+}
+</script>
+</body>
+</html>
