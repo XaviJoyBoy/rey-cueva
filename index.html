@@ -70,6 +70,8 @@ h1{margin:0;font-size:clamp(19px,5.7vw,27px);line-height:1.1;text-wrap:balance}
 <line id="rope" y1="18" stroke="#dfe5ec" stroke-width="4"/>
 <rect id="cart" y="6" width="44" height="22" rx="6" fill="#ffd23f"/>
 <g id="claw"><g id="pl"><path d="M-6 8Q-36 22-30 46L-17 66" fill="none" stroke="url(#m)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g id="pr"><path d="M6 8Q36 22 30 46L17 66" fill="none" stroke="#a9b4c1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="-18" y="-12" width="36" height="26" rx="9" fill="url(#m)"/><circle cy="1" r="6" fill="#e0245e"/></g>
+<g id="arm" visibility="hidden"><path fill="none" stroke="#35551f" stroke-width="30" stroke-linecap="round"/><path fill="none" stroke="#6fae4a" stroke-width="24" stroke-linecap="round"/><g id="fist"><circle r="24" fill="#6fae4a" stroke="#35551f" stroke-width="3"/><path d="M-22-6h18M-23 4h18M-18 13h14" stroke="#35551f" stroke-width="3" stroke-linecap="round"/></g></g>
+<g id="zas" visibility="hidden"><path d="M0-46L12-22L38-34L30-8L56 2L30 14L36 40L10 26L-6 48L-14 24L-42 34L-30 8L-56-4L-28-12L-34-38L-10-24z" fill="#ffd23f" stroke="#e0245e" stroke-width="4"/><text y="8" text-anchor="middle" fill="#a80f3d" font-family="Lilita One,Impact" font-size="24">¡ZAS!</text></g>
 <path d="M290 0h38L190 420h-38z" fill="#fff" opacity=".07"/>
 </svg>
 <style>
@@ -125,6 +127,12 @@ const CFG={
     '¡Lo tenías! Qué pena. A la próxima seguro.',
     '...'
   ],
+  avisos:[                         // antes de las monedas 2, 3, 4 y 5
+    'El ogro hace trampas. ¡No pierdas de vista el regalo!',
+    'La pinza va sola. Suéltala en el momento justo.',
+    'El regalo se escapa. ¡Adelántate a él!',
+    'El ogro se ha cansado. Venga, la última.'
+  ],
   aire:['Has pescado aire. Aire de calidad, eso sí.','Nada. Ni rozarlo.','¿Estabas apuntando a algo?','Aire otra vez. Ya tienes colección.']
 };
 /* ====================== */
@@ -136,8 +144,9 @@ const ART={
  orange:'<ellipse cy="-18" rx="22" ry="18" fill="#ff8a1f"/><path d="M8-35Q36-20 10-1Q20-18 8-35" fill="#d9620c"/><path d="M0-35Q6-48 18-42Q12-33 0-35" fill="#3fae5a"/>'+eyes+'<path d="M-5-13Q0-8 5-13" stroke="#1d0723" stroke-width="2.5" fill="none"/>',
  coal:'<path d="M-22-8L-16-30L2-40L18-30L23-10L14 0H-14z" fill="#3a3a46"/><path d="M2-40L18-30L23-10L14 0L8-20z" fill="#22222b"/><path d="M-16-30L2-40L-2-30z" fill="#6b6b7c"/><circle cx="-7" cy="-20" r="4" fill="#fff"/><circle cx="7" cy="-20" r="4" fill="#fff"/><circle cx="-6" cy="-19" r="2" fill="#111"/><circle cx="8" cy="-19" r="2" fill="#111"/><path d="M-5-9Q0-13 5-9" stroke="#fff" stroke-width="2" fill="none"/>'
 };
+const BOX='<g class="box" visibility="hidden"><path d="M-23-46H23V0H-23z" fill="#c98d4b"/><path d="M8-46H23V0H8z" fill="#a86f34"/><path d="M-26-50H26V-38H-26z" fill="#e0aa6a"/><path d="M-5-50H5V-30H-5z" fill="#f3e2c0"/><text y="-10" text-anchor="middle" fill="#5b3520" font-family="Lilita One,Impact" font-size="22">?</text></g>';
 const $=i=>document.getElementById(i),MAX=5,TOP=52,DOWN=318,FLOOR=396,OUT=42;
-let x,y,n,busy,dir=0,items,won,hold=null;
+let x,y,n,busy,dir=0,items,won,hold=null,mode='',ph=0;
 const say=t=>$('msg').textContent=t;
 const place=o=>o.el.setAttribute('transform',`translate(${o.x} ${o.y})`);
 const prong=a=>{$('pl').setAttribute('transform',`rotate(${a})`);$('pr').setAttribute('transform',`rotate(${-a})`)};
@@ -154,7 +163,7 @@ const hud=()=>{
   $('coins').innerHTML=Array.from({length:MAX},(_,i)=>`<b class="${i<MAX-n?'':'off'}"></b>`).join('');
   $('won').innerHTML=won.map(d=>`<svg viewBox="-30 -52 60 56">${ART[d]}</svg>`).join('');
 };
-const lock=b=>{busy=b;for(const i of['left','right','drop'])$(i).disabled=b;if(b)dir=0};
+const lock=b=>{busy=b;for(const i of['left','right','drop'])$(i).disabled=b||(i!=='drop'&&mode==='sola');if(b)dir=0};
 const tween=(ms,f,ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2)=>new Promise(r=>{
   const s=performance.now();
   const k=now=>{const t=Math.min(1,Math.max(0,(now-s)/ms));f(ease(t));t<1?requestAnimationFrame(k):r()};
@@ -168,36 +177,77 @@ const slip=async o=>{
   await tween(650,t=>{o.x=a+(o.home-a)*Math.min(1,t);o.y=b+(FLOOR-b)*t;place(o)},bounce);
   o.x=o.home;o.y=FLOOR;place(o)};
 const start=(s={})=>{
-  n=Math.min(s.n||0,MAX-1);won=s.won||[];x=180;y=TOP;hold=null;
+  n=Math.min(s.n||0,MAX-1);won=s.won||[];mode='';x=180;y=TOP;hold=null;
   const xs=[118,167,314,216],all=CFG.premios.slice(0,4).map((p,i)=>({...p,home:xs[i]})).filter(p=>!won.includes(p.d));
   all.push({d:'gift',home:265});
-  $('items').innerHTML=all.map(o=>`<g>${ART[o.d]}</g>`).join('');
+  $('items').innerHTML=all.map(o=>`<g>${ART[o.d]}${BOX}</g>`).join('');
   items=all.map((o,i)=>({...o,x:o.home,y:FLOOR,el:$('items').children[i]}));
   items.forEach(place);prong(-8);draw();hud();face('normal');lock(false);
-  say(n?'Te quedan monedas. A por el regalo.':(CFG.nombre?CFG.nombre+', tienes':'Tienes')+' 5 monedas. Pesca el regalo.')};
+  if(n)return prep();
+  say((CFG.nombre?CFG.nombre+', tienes':'Tienes')+' 5 monedas. Pesca el regalo.')};
+const inside=(o,v)=>[...o.el.children].slice(0,-1).forEach(e=>e.setAttribute('visibility',v?'inherit':'hidden'));
+const box=(o,v)=>{o.el.lastElementChild.setAttribute('visibility',v?'visible':'hidden');if(!v)inside(o,true)};
+const gifted=()=>items.find(o=>o.d==='gift');
+/* Cada moneda tiene su truco: 2 trilero, 3 pinza sola, 4 regalo a la fuga, 5 siempre gana */
+const prep=async()=>{
+  lock(true);face('normal');say(CFG.avisos[n-1]);
+  const gift=gifted();
+  if(n===1){
+    await wait(1500);face('risa');
+    await Promise.all(items.map(async(o,i)=>{await wait(i*90);box(o,true);const b=o.el.lastElementChild;
+      await tween(300,t=>b.setAttribute('transform',`translate(0 ${-150*(1-t)})`),t=>t*t);inside(o,false)}));
+    await wait(450);
+    for(let k=0;k<7;k++){
+      const rest=items.filter(o=>o!==gift),p=k===3?rest[Math.random()*rest.length|0]:gift,
+        q=items.filter(o=>o!==p&&(k!==3||o!==gift)),o=q[Math.random()*q.length|0],a=p.home,b=o.home;
+      await tween(620-k*45,t=>{const h=Math.sin(t*Math.PI);p.x=a+(b-a)*t;p.y=FLOOR-h*34;o.x=b+(a-b)*t;o.y=FLOOR+h*8;place(p);place(o)});
+      p.home=b;o.home=a;for(const i of[p,o]){i.x=i.home;i.y=FLOOR;place(i)}}
+    say('¿Dónde está el regalo?')}
+  if(n===2){await wait(900);mode='sola';ph=Math.asin(Math.max(-1,Math.min(1,(x-212.5)/112.5)))}
+  if(n===3){await wait(900);gift.el.parentNode.append(gift.el);mode='huye';ph=Math.asin(Math.max(-1,Math.min(1,(gift.x-216)/98)))}
+  if(n===4){face('pena');await wait(700)}
+  lock(false)};
+const next=async()=>{
+  await wait(n===4?2200:1900);
+  const g=gifted();mode="";g.y=FLOOR;place(g);
+  items.forEach(o=>box(o,false));
+  if(g.x!==g.home){const a=g.x;await tween(400,t=>{g.x=a+(g.home-a)*t;place(g)})}
+  return prep()};
+const slap=async o=>{
+  const line=(hx,hy)=>{for(const p of $('arm').querySelectorAll(':scope>path'))p.setAttribute('d',`M264 330Q${Math.max(300,hx+60)} ${(330+hy)/2} ${hx} ${hy}`);$('fist').setAttribute('transform',`translate(${hx} ${hy})`)};
+  const tx=o.x+34,ty=o.y-26;
+  say('¡Eh, eso no vale!');face('risa');line(290,320);$('arm').setAttribute('visibility','visible');
+  await tween(330,t=>line(290+(tx-290)*t,320+(ty-320)*t),t=>t*t);
+  $('zas').setAttribute('transform',`translate(${o.x} ${o.y-24})`);$('zas').setAttribute('visibility','visible');
+  const x0=x,back=(async()=>{await wait(250);await tween(350,t=>line(tx+(290-tx)*t,ty+(320-ty)*t));$('arm').setAttribute('visibility','hidden');$('zas').setAttribute('visibility','hidden')})();
+  hold=null;
+  await Promise.all([slip(o),back,tween(700,t=>{x=x0-Math.sin(t*Math.PI*3)*26*(1-t);draw()},t=>t)])};
 const play=async()=>{
-  if(busy)return;lock(true);n++;hud();face('normal');
-  const last=n===MAX,gift=items.find(o=>o.d==='gift');
+  if(busy)return;
+  const how=mode;if(how==='sola')mode='';
+  lock(true);n++;hud();face('normal');
+  const last=n===MAX,gift=gifted();
   if(last){say('Última moneda… La máquina empieza a tener remordimientos.');await wait(1500);await goX(gift.home,1100)}
   else say('Bajando…');
-  prong(-14);await goY(DOWN,1100);
-  const o=items.map(i=>[Math.abs(i.x-x),i]).sort((a,b)=>a[0]-b[0])[0];
+  prong(-14);await goY(DOWN,how==='huye'?700:1000);
+  mode='';
+  const o=items.map(i=>[Math.abs(i.x-x)-(how&&i===gift?9:0),i]).sort((a,b)=>a[0]-b[0])[0];
   await tween(250,t=>prong(-14+20*t));
-  if(o[0]>21){await goY(TOP,900);prong(-8);face('risa');say(CFG.aire[(n-1)%CFG.aire.length]);return lock(false)}
-  hold=o[1];await goX(hold.home,120);
+  if(o[0]>21){face('risa');say(CFG.aire[(n-1)%CFG.aire.length]);await goY(TOP,900);prong(-8);return next()}
+  hold=o[1];await goX(hold.x,120);box(hold,false);
   if(hold===gift&&!last){
     say('¡Lo tienes! ¡Lo tienes!');
     await goY([250,150,TOP,TOP][n-1],[600,900,1200,1200][n-1]);
-    if(n===4)await goX(112,1300);
-    await wait(n===4?500:180);
-    face('risa');await slip(gift);say(CFG.resbala[n-1]);await goY(TOP,400);return lock(false)}
+    if(n===4){await goX(Math.min(x,165),700);await slap(gift)}
+    else{await wait(180);face('risa');await slip(gift)}
+    prong(-8);say(CFG.resbala[n-1]);await goY(TOP,400);return next()}
   if(last)face('pena');say(last?'No se cae… no se cae…':'Algo es algo...');
   await goY(TOP,last?1900:1100);await goX(OUT,last?2200:1100);
   const p=hold;hold=null;prong(-14);
   await tween(600,t=>{p.y=TOP+78+(470-TOP-78)*t;place(p)},t=>t*t);
   p.el.remove();items=items.filter(i=>i!==p);
   if(last)return win();
-  won.push(p.d);hud();say(p.t);prong(-8);lock(false)};
+  won.push(p.d);hud();say(p.t);prong(-8);next()};
 const win=()=>{
   say('¡¡PREMIO GORDO!!');
   $('fgift').innerHTML=ART.gift;$('ft').textContent=CFG.titulo;$('fp').textContent=CFG.premio;
@@ -229,10 +279,13 @@ addEventListener('keydown',e=>{
   if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)play()}});
 addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))dir=0});
 addEventListener('blur',()=>dir=0);
-const drag=e=>{if(busy||!e.buttons)return;const r=$('glass').getBoundingClientRect();x=clamp((e.clientX-r.left)/r.width*360);draw()};
+const drag=e=>{if(busy||mode==='sola'||!e.buttons)return;const r=$('glass').getBoundingClientRect();x=clamp((e.clientX-r.left)/r.width*360);draw()};
 $('glass').addEventListener('pointerdown',drag);$('glass').addEventListener('pointermove',drag);
 let prev=performance.now();
-const loop=t=>{const dt=Math.min(40,t-prev);prev=t;if(dir&&!busy){x=clamp(x+dir*dt*.14);draw()}requestAnimationFrame(loop)};
+const loop=t=>{const dt=Math.min(40,t-prev);prev=t;if(mode==='sola'){ph+=dt*2*Math.PI/3800;x=212.5+112.5*Math.sin(ph);draw()}
+  else if(dir&&!busy){x=clamp(x+dir*dt*.14);draw()}
+  if(mode==='huye'){ph+=dt*2*Math.PI/6000;const g=gifted();g.x=216+98*Math.sin(ph);g.y=FLOOR-Math.abs(Math.sin(ph*6))*7;place(g)}
+  requestAnimationFrame(loop)};
 start();requestAnimationFrame(loop);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({n,won}));hot?.ready?.(d=>{if(d?.n)start(d)});
