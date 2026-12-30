@@ -127,6 +127,12 @@ const CFG={
     '¡Lo tenías! Qué pena. A la próxima seguro.',
     '...'
   ],
+  ogro:{
+    manotazo:'¡Eh, eso no vale!',
+    escondido:'Un momento… ¿y el regalo?',
+    sorpresa:'¿Buscabas esto? JA JA JA',
+    cambiazo:'¡Cambiazo! Toma, este para ti.'
+  },
   avisos:[                         // antes de las monedas 2, 3, 4 y 5
     'El ogro hace trampas. ¡No pierdas de vista el regalo!',
     'La pinza va sola. Suéltala en el momento justo.',
@@ -188,7 +194,7 @@ const start=(s={})=>{
 const inside=(o,v)=>[...o.el.children].slice(0,-1).forEach(e=>e.setAttribute('visibility',v?'inherit':'hidden'));
 const box=(o,v)=>{o.el.lastElementChild.setAttribute('visibility',v?'visible':'hidden');if(!v)inside(o,true)};
 const gifted=()=>items.find(o=>o.d==='gift');
-/* Cada moneda tiene su truco: 2 trilero, 3 pinza sola, 4 regalo a la fuga, 5 siempre gana */
+/* Cada moneda tiene su truco: 1 manotazo, 2 trilero, 3 pinza sola y rebote, 4 cambiazo, 5 siempre gana */
 const prep=async()=>{
   lock(true);face('normal');say(CFG.avisos[n-1]);
   const gift=gifted();
@@ -197,11 +203,14 @@ const prep=async()=>{
     await Promise.all(items.map(async(o,i)=>{await wait(i*90);box(o,true);const b=o.el.lastElementChild;
       await tween(300,t=>b.setAttribute('transform',`translate(0 ${-150*(1-t)})`),t=>t*t);inside(o,false)}));
     await wait(450);
-    for(let k=0;k<7;k++){
-      const rest=items.filter(o=>o!==gift),p=k===3?rest[Math.random()*rest.length|0]:gift,
-        q=items.filter(o=>o!==p&&(k!==3||o!==gift)),o=q[Math.random()*q.length|0],a=p.home,b=o.home;
-      await tween(620-k*45,t=>{const h=Math.sin(t*Math.PI);p.x=a+(b-a)*t;p.y=FLOOR-h*34;o.x=b+(a-b)*t;o.y=FLOOR+h*8;place(p);place(o)});
-      p.home=b;o.home=a;for(const i of[p,o]){i.x=i.home;i.y=FLOOR;place(i)}}
+    /* 3 cambios lentos para que se confíe y luego a velocidad absurda */
+    for(let k=0;k<34;k++){
+      const ms=k<3?460:Math.max(60,300*.78**(k-3)),l=items.filter(o=>o!==gift).sort(()=>Math.random()-.5);
+      k<3||Math.random()<.8?l.unshift(gift):l.push(gift);
+      const pairs=k<3?[[l[0],l[1]]]:[[l[0],l[1]],[l[2],l[3]]].filter(p=>p[0]&&p[1]);
+      await Promise.all(pairs.map(async([p,o],j)=>{const a=p.home,b=o.home;
+        await tween(ms,t=>{const h=Math.sin(t*Math.PI);p.x=a+(b-a)*t;p.y=FLOOR-h*(j?14:34);o.x=b+(a-b)*t;o.y=FLOOR+h*8;place(p);place(o)},t=>t);
+        p.home=b;o.home=a;for(const i of[p,o]){i.x=i.home;i.y=FLOOR;place(i)}}))}
     say('¿Dónde está el regalo?')}
   if(n===2){await wait(900);mode='sola';ph=Math.asin(Math.max(-1,Math.min(1,(x-212.5)/112.5)))}
   if(n===3){await wait(900);gift.el.parentNode.append(gift.el);mode='huye';ph=Math.asin(Math.max(-1,Math.min(1,(gift.x-216)/98)))}
@@ -213,15 +222,54 @@ const next=async()=>{
   items.forEach(o=>box(o,false));
   if(g.x!==g.home){const a=g.x;await tween(400,t=>{g.x=a+(g.home-a)*t;place(g)})}
   return prep()};
+const arm=(hx,hy)=>{
+  for(const p of $('arm').querySelectorAll(':scope>path'))p.setAttribute('d',`M264 330Q${Math.max(300,hx+60)} ${(330+hy)/2} ${hx} ${hy}`);
+  $('fist').setAttribute('transform',`translate(${hx} ${hy})`)};
+const armOn=v=>$('arm').setAttribute('visibility',v?'visible':'hidden');
+const reach=(a,b,ms)=>tween(ms,t=>arm(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t));
+const REST=[290,320];
+/* Moneda 1: manotazo */
 const slap=async o=>{
-  const line=(hx,hy)=>{for(const p of $('arm').querySelectorAll(':scope>path'))p.setAttribute('d',`M264 330Q${Math.max(300,hx+60)} ${(330+hy)/2} ${hx} ${hy}`);$('fist').setAttribute('transform',`translate(${hx} ${hy})`)};
-  const tx=o.x+34,ty=o.y-26;
-  say('¡Eh, eso no vale!');face('risa');line(290,320);$('arm').setAttribute('visibility','visible');
-  await tween(330,t=>line(290+(tx-290)*t,320+(ty-320)*t),t=>t*t);
+  const hit=[o.x+34,o.y-26];
+  say(CFG.ogro.manotazo);face('risa');arm(...REST);armOn(true);
+  await reach(REST,hit,330);
   $('zas').setAttribute('transform',`translate(${o.x} ${o.y-24})`);$('zas').setAttribute('visibility','visible');
-  const x0=x,back=(async()=>{await wait(250);await tween(350,t=>line(tx+(290-tx)*t,ty+(320-ty)*t));$('arm').setAttribute('visibility','hidden');$('zas').setAttribute('visibility','hidden')})();
+  const x0=x,back=(async()=>{await wait(250);await reach(hit,REST,350);armOn(false);$('zas').setAttribute('visibility','hidden')})();
   hold=null;
   await Promise.all([slip(o),back,tween(700,t=>{x=x0-Math.sin(t*Math.PI*3)*26*(1-t);draw()},t=>t)])};
+/* Moneda 2: el ogro tenía el regalo escondido */
+const reveal=async()=>{
+  const g=gifted(),up=[312,238];
+  items.forEach(o=>o!==g&&box(o,false));box(g,false);inside(g,false);
+  say(CFG.ogro.escondido);await wait(900);
+  face('risa');arm(...REST);armOn(true);inside(g,true);
+  await tween(650,t=>{const hx=REST[0]+(up[0]-REST[0])*t,hy=REST[1]+(up[1]-REST[1])*t;arm(hx,hy);g.x=hx;g.y=hy-20;place(g)});
+  say(CFG.ogro.sorpresa);
+  await tween(1500,t=>{const h=Math.sin(t*Math.PI*6)*7;arm(up[0]+h,up[1]);g.x=up[0]+h;place(g)},t=>t);
+  const fall=slip(g);await reach(up,REST,400);armOn(false);await fall};
+/* Moneda 3: toca el borde de la salida y rebota hacia dentro */
+const rebound=async g=>{
+  await goX(88,1300);await wait(250);
+  hold=null;prong(-14);say(CFG.resbala[1]);
+  const y0=g.y;g.x=86;
+  await tween(420,t=>{g.y=y0+(318-y0)*t;place(g)},t=>t*t);
+  await tween(420,t=>{g.y=318-Math.sin(t*Math.PI)*46;g.x=86-6*t;place(g)},t=>t);
+  await tween(700,t=>{g.x=80+Math.sin(t*Math.PI*4)*5*(1-t);place(g)},t=>t);
+  face('risa');const h=g.home;
+  await tween(650,t=>{g.x=80+(h-80)*t;g.y=318+(FLOOR-318)*t-Math.sin(t*Math.PI)*70;place(g)},t=>t);
+  g.x=h;g.y=FLOOR;place(g)};
+/* Moneda 4: el ogro le cuela un premio malo */
+const swap=async()=>{
+  await goY(215,560);
+  const g=gifted(),o=items.filter(i=>i!==g).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+  mode='';g.y=FLOOR;
+  const far=x>216?118:314,gx=g.x,ox=o.x;
+  o.el.parentNode.append(o.el);say(CFG.ogro.cambiazo);face('risa');
+  arm(...REST);armOn(true);
+  await reach(REST,[ox+20,FLOOR-22],260);
+  await tween(480,t=>{o.x=ox+(x-ox)*t;place(o);arm(o.x+20,FLOOR-22);g.x=gx+(far-gx)*t;g.y=FLOOR-Math.sin(t*Math.PI)*48;place(g)});
+  await reach([x+20,FLOOR-22],REST,260);armOn(false);
+  await goY(DOWN,420);return o};
 const play=async()=>{
   if(busy)return;
   const how=mode;if(how==='sola')mode='';
@@ -229,25 +277,38 @@ const play=async()=>{
   const last=n===MAX,gift=gifted();
   if(last){say('Última moneda… La máquina empieza a tener remordimientos.');await wait(1500);await goX(gift.home,1100)}
   else say('Bajando…');
-  prong(-14);await goY(DOWN,how==='huye'?700:1000);
-  mode='';
-  const o=items.map(i=>[Math.abs(i.x-x)-(how&&i===gift?9:0),i]).sort((a,b)=>a[0]-b[0])[0];
+  prong(-14);
+  let o;
+  if(how==='huye')o=await swap();
+  else{
+    await goY(DOWN,1000);
+    const near=items.map(i=>[Math.abs(i.x-x),i]).sort((a,b)=>a[0]-b[0])[0];
+    o=how==='sola'&&Math.abs(gift.x-x)<45?gift:near[0]<(n===1?27:60)||last?near[1]:null}
   await tween(250,t=>prong(-14+20*t));
-  if(o[0]>21){face('risa');say(CFG.aire[(n-1)%CFG.aire.length]);await goY(TOP,900);prong(-8);return next()}
-  hold=o[1];await goX(hold.x,120);box(hold,false);
-  if(hold===gift&&!last){
-    say('¡Lo tienes! ¡Lo tienes!');
-    await goY([250,150,TOP,TOP][n-1],[600,900,1200,1200][n-1]);
-    if(n===4){await goX(Math.min(x,165),700);await slap(gift)}
-    else{await wait(180);face('risa');await slip(gift)}
-    prong(-8);say(CFG.resbala[n-1]);await goY(TOP,400);return next()}
+  if(!o){face('risa');say(CFG.aire[(n-1)%CFG.aire.length]);await goY(TOP,900);prong(-8);return next()}
+  const x0=x,ox=o.x;hold=o;
+  await tween(160,t=>{x=x0+(ox-x0)*t;draw()});
+  if(o===gift&&n===2){                       // la caja del regalo sale vacía
+    await goY(190,900);await wait(200);
+    hold=null;prong(-14);gift.y=y+78;box(gift,false);inside(gift,false);
+    say(CFG.resbala[3]);await wait(1300);
+    gift.x=gift.home;gift.y=FLOOR;place(gift);await goY(TOP,400);prong(-8);
+    await reveal();return next()}
+  box(o,false);
+  if(o===gift&&!last){
+    say('¡Lo tienes! ¡Lo tienes!');await goY(TOP,1200);
+    if(n===3){await rebound(gift);say(CFG.resbala[2])}
+    else{await goX(Math.min(x,165),700);await slap(gift);say(CFG.resbala[0])}
+    prong(-8);return next()}
   if(last)face('pena');say(last?'No se cae… no se cae…':'Algo es algo...');
   await goY(TOP,last?1900:1100);await goX(OUT,last?2200:1100);
   const p=hold;hold=null;prong(-14);
   await tween(600,t=>{p.y=TOP+78+(470-TOP-78)*t;place(p)},t=>t*t);
   p.el.remove();items=items.filter(i=>i!==p);
   if(last)return win();
-  won.push(p.d);hud();say(p.t);prong(-8);next()};
+  won.push(p.d);hud();say(p.t);prong(-8);
+  if(n===2){await wait(2000);await reveal()}
+  next()};
 const win=()=>{
   say('¡¡PREMIO GORDO!!');
   $('fgift').innerHTML=ART.gift;$('ft').textContent=CFG.titulo;$('fp').textContent=CFG.premio;
