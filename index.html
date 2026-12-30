@@ -31,7 +31,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 <g fill="#d5dce4"><rect x="300" y="710" width="26" height="50" rx="4"/><rect x="820" y="720" width="50" height="26" rx="4"/></g><path d="M302 724h22v20h-22zM834 722h20v22h-20z" fill="#e0245e"/>
 </svg>
 <style>
-main{width:min(100%,430px,62dvh);min-width:min(100%,300px);background:linear-gradient(90deg,var(--teal) 82%,#0b817d);border-radius:30px 30px 14px 14px;box-shadow:0 22px 0 -8px #5c0623,inset 0 5px 0 #5fd6d0}
+main{width:min(100%,430px,max(250px,(100dvh - 242px)*.86));background:linear-gradient(90deg,var(--teal) 82%,#0b817d);border-radius:30px 30px 14px 14px;box-shadow:0 22px 0 -8px #5c0623,inset 0 5px 0 #5fd6d0}
 header{background:var(--sun);color:#8c0b31;border-radius:30px 30px 8px 8px;text-align:center;padding:12px 12px 8px;box-shadow:inset 0 -6px 0 #e9a91c}
 h1{margin:0;font-size:clamp(19px,5.7vw,27px);line-height:1.1;text-wrap:balance}
 .luces{display:flex;justify-content:space-between;padding:6px 8px 4px}
@@ -86,11 +86,11 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:10px;ba
 <footer><div id="coins" aria-label="Monedas"></div><div id="won" aria-label="Premios ganados"></div></footer>
 </main>
 <style>
-dialog{border:0;padding:0;width:min(92vw,400px);background:none;color:#35103f;overflow:visible;text-align:center}
+dialog{border:0;padding:0;width:min(92vw,400px);background:none;color:#35103f;max-height:calc(100dvh - 12px);overflow:hidden auto;overscroll-behavior:contain;text-align:center}
 dialog::backdrop{background:#35103fd9}
 .vale{background:var(--sun);border-radius:20px;padding:20px 22px;-webkit-mask:radial-gradient(circle 14px at 0 58%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 58%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 14px at 0 58%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 58%,#0000 98%,#000) right/51% 100% no-repeat}
 .vale{position:relative;z-index:1}
-.card{position:relative;overflow:hidden;aspect-ratio:1.9;margin:12px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(115deg,#35103f 58%,#5b1f78 58%);color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 0 #e0a51f;transform:rotate(-2deg);animation:pop .7s .2s cubic-bezier(.2,1.6,.4,1) backwards}
+.card{position:relative;overflow:hidden;aspect-ratio:1.9;margin:12px 0 24px;padding:16px 18px;border-radius:16px;background:linear-gradient(115deg,#35103f 58%,#5b1f78 58%);color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 0 #e0a51f;transform:rotate(-2deg);animation:pop .7s .2s cubic-bezier(.2,1.6,.4,1) backwards}
 .card span{font-size:17px}.card strong{display:block;font:400 clamp(40px,13vw,54px)/1 "Lilita One",Impact,sans-serif;color:var(--sun)}.card small{font-size:13px;line-height:1.35}
 .card svg{position:absolute;right:10px;top:8px;width:64px;height:62px}
 @keyframes pop{from{transform:scale(.2) rotate(-25deg);opacity:0}}h2{font-size:34px;line-height:1.05;margin:4px 0 8px;color:#a80f3d}
@@ -99,6 +99,7 @@ dialog::backdrop{background:#35103fd9}
 #again{margin-top:14px;height:48px;padding:0 22px;border-radius:14px;font-size:18px;background:var(--cream);color:#a80f3d}
 .c{position:fixed;top:-20px;width:10px;height:16px;z-index:0;animation:f 3s linear forwards;pointer-events:none}
 @keyframes f{to{transform:translateY(110vh) rotate(900deg)}}
+@media(max-height:680px){h1{font-size:clamp(17px,4.6vw,24px)}header{padding:8px 8px 5px}#msg{margin:7px 14px;min-height:46px;padding:4px 8px;font-size:15px;line-height:1.2}.panel{padding:10px 14px 9px;grid-template-columns:56px 56px 1fr;gap:8px}.panel button{height:50px;font-size:20px}footer{min-height:44px;padding:4px 12px}.vale{padding:12px 18px}h2{font-size:28px;margin:0}.card{margin:8px 0 18px;padding:10px 14px;aspect-ratio:2.1}.card strong{font-size:38px}#fp{font-size:16px}#frase{font-size:19px;padding:9px}#cobro{margin-top:9px;height:48px}#again{margin-top:8px;height:44px}}
 </style>
 <dialog id="fin" aria-labelledby="ft"><div class="vale"><h2 id="ft"></h2><div class="card"><svg viewBox="-30 -52 60 56" id="fgift"></svg><span>Tarjeta regalo</span><strong>Inditex</strong><small id="shops"></small></div><p id="fp"></p><p id="cobrar"></p><div id="frase"></div><button id="cobro" hidden>Ya lo he dicho</button><p id="estado" role="status"></p></div><button id="again">Jugar otra vez</button></dialog>
 <script>
